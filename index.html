@@ -230,7 +230,7 @@ var SEED = [
   ["馒头(蒸)",233,7.8,48.3,1.0,"主食"],["面条(煮)",109,3.9,22.0,0.4,"主食"],
   ["全麦面包",250,9.0,43.0,3.5,"主食"],["燕麦片(干)",377,15.0,61.0,6.7,"主食"],
   ["红薯(蒸)",86,1.6,20.1,0.1,"主食"],["土豆(蒸)",81,2.0,17.5,0.1,"主食"],
-  ["鸡胸肉(水煮)",165,31.0,0,3.6,"蛋白"],["鸡蛋(水煮)",144,13.3,2.8,8.8,"蛋白"],
+  ["鸡胸肉(水煮)",165,31.0,0,3.6,"蛋白"],["鸡蛋(水煮)",144,13.3,2.8,8.8,"蛋白","个",50],
   ["瘦猪肉",143,20.3,1.5,6.2,"蛋白"],["瘦牛肉",106,20.2,1.2,2.3,"蛋白"],
   ["三文鱼",139,20.0,0,6.5,"蛋白"],["虾仁",93,18.6,2.8,0.8,"蛋白"],
   ["北豆腐",116,12.2,4.2,4.8,"蛋白"],["牛奶(全脂)",54,3.0,5.0,3.2,"奶饮"],
@@ -241,17 +241,17 @@ var SEED = [
   ["花生",574,24.8,16.2,44.3,"油脂坚果"],["核桃",646,14.9,19.1,58.8,"油脂坚果"],
   ["食用油",899,0,0,99.9,"油脂坚果"],["白砂糖",400,0,99.9,0,"调味"],
   ["可乐",43,0,10.8,0,"奶饮"],["全糖奶茶",70,1.0,13.0,1.5,"奶饮"],
-  ["魔芋爽",70,1.0,14.0,0.5,"零食"],["胡辣汤",60,2.5,7.0,1.5,"早餐"],
-  ["雪糕",135,2.5,18.0,6.5,"零食"],["泡芙",270,6.0,25.0,16.0,"烘焙"],
-  ["麻滋",430,8.0,55.0,21.0,"点心"],["百叶酥",480,7.0,50.0,28.0,"烘焙"],
-  ["玉米",112,4.0,22.8,1.2,"主食"],["煎饼果子",250,8.0,34.0,9.5,"早餐"]
+  ["魔芋爽",70,1.0,14.0,0.5,"零食","包",100],["胡辣汤",60,2.5,7.0,1.5,"早餐","碗",300],
+  ["雪糕",135,2.5,18.0,6.5,"零食","支",75],["泡芙",270,6.0,25.0,16.0,"烘焙","个",30],
+  ["麻滋",430,8.0,55.0,21.0,"点心","个",15],["百叶酥",480,7.0,50.0,28.0,"烘焙","块",10],
+  ["玉米",112,4.0,22.8,1.2,"主食","根",200],["煎饼果子",250,8.0,34.0,9.5,"早餐","份",150]
 ];
 
 function defaultState(){
   return {
     v:1,
     profile:{sex:"f",age:28,height:165,weight:60,bodyfat:0,act:1.375,mode:"maintain",deficit:300,useReverse:false,birthdate:"",nick:"",theme:"violet",sweets:[],foodSync:{v:"",at:""}},
-    foods:SEED.map(function(a,i){return {id:"s"+i,n:a[0],k:a[1],p:a[2],c:a[3],f:a[4],tag:a[5]};}),
+    foods:SEED.map(function(a,i){return {id:"s"+i,n:a[0],k:a[1],p:a[2],c:a[3],f:a[4],tag:a[5],u:a[6]||"g",w:a[7]||0};}),
     days:{}, weights:[], logs:[]
   };
 }
@@ -372,6 +372,14 @@ function applyPresetFromHash(){
     return true;
   }catch(e){logErr("preset: "+e);return false;}
 }
+/* ---------- 计量单位（个/包/碗/支/块/根/份…） ----------
+   营养值一律仍按「每 100g」存（所以所有已有数据与算法都不用动），
+   只额外记一个单位 u 和「一个单位合多少克」w，记一笔时按数量换算成克。 */
+function unitInfo(f){
+  var u=(f&&f.u&&f.u!=="g")?f.u:"g",w=(f&&u!=="g"&&f.w)?num(f.w):0;
+  return {u:u,w:w};
+}
+function toGrams(f,q){var ui=unitInfo(f);return (ui.u!=="g"&&ui.w>0)?q*ui.w:q;}
 /* ---------- 食物库订阅（老大那边加菜 → 同步到她手机） ----------
    只加不删：按名称判重合并，她自己加的食物一个都不会丢。 */
 function mergeFoods(list){
@@ -382,7 +390,7 @@ function mergeFoods(list){
     f=list[j];
     if(!f||!f.n)continue;
     if(have[(f.n||"").trim()])continue;
-    S.foods.push({id:"fs"+(Date.now().toString(36))+j,n:f.n,k:num(f.k),p:num(f.p),c:num(f.c),f:num(f.f),tag:f.tag||"同步"});
+    S.foods.push({id:"fs"+(Date.now().toString(36))+j,n:f.n,k:num(f.k),p:num(f.p),c:num(f.c),f:num(f.f),tag:f.tag||"同步",u:(f.u&&f.u!=="g")?f.u:"g",w:num(f.w)});
     have[(f.n||"").trim()]=1;
     added++;
   }
@@ -506,7 +514,8 @@ function renderToday(){
     h+='<div class="card" style="padding:4px 16px">';
     if(!sub.length){h+='<div class="empty" style="padding:12px 0">暂无记录</div>';}
     sub.forEach(function(e){
-      h+='<div class="item"><div class="nm"><b>'+esc(e.n)+'</b><small>'+r0(num(e.g))+' g · '+r1(kcalOf(e))+' kcal</small></div>'
+      var amt=(e.q&&e.u&&e.u!=="g")?(r1(num(e.q))+" "+esc(e.u)+"（≈"+r0(num(e.g))+" g）"):(r0(num(e.g))+" g");
+      h+='<div class="item"><div class="nm"><b>'+esc(e.n)+'</b><small>'+amt+' · '+r1(kcalOf(e))+' kcal</small></div>'
         +'<div class="kc">'+r0(kcalOf(e))+'</div>'
         +'<button class="del" data-del="'+esc(e.id)+'" aria-label="删除">×</button></div>';
     });
@@ -524,7 +533,7 @@ function foodListHtml(){
   list.forEach(function(f){
     h+='<div class="item"><div class="nm"><b>'+esc(f.n)+'</b><small>'+esc(f.tag||"其他")
       +' · 蛋白 '+r1(f.p)+' 碳水 '+r1(f.c)+' 脂肪 '+r1(f.f)+' g</small></div>'
-      +'<div class="kc">'+r0(f.k)+'</div>'
+        +'<div class="kc">'+(f.u&&f.u!=="g"&&f.w?(r0(f.w)+"g/"+esc(f.u)):r0(f.k))+'</div>'
       +'<button class="btn gray sm tight" data-edit="'+esc(f.id)+'">编辑</button>'
       +'<button class="del" data-fdel="'+esc(f.id)+'" aria-label="删除">×</button></div>';
   });
@@ -825,42 +834,59 @@ function applyImport(txt){
 
 /* ---------- 记一笔 ---------- */
 function openAddEntry(){
-  var opts=S.foods.map(function(f){return '<option value="'+esc(f.id)+'">'+esc(f.n)+' ('+r0(f.k)+'/100g)</option>';}).join("");
+  var opts=S.foods.map(function(f){
+    var u=(f.u&&f.u!=="g")?f.u:"g",w=(u!=="g"&&f.w)?num(f.w):0;
+    return '<option value="'+esc(f.id)+'">'+esc(f.n)+(w?(" · "+r0(w)+"g/"+u):(" ("+r0(f.k)+"/100g)"))+'</option>';
+  }).join("");
   sheet("记一笔 · "+curDate,
     '<label class="f">食物</label><select id="ef">'+opts+'</select>'
-    +'<label class="f">食用量 g / ml</label><input id="eg" type="number" inputmode="decimal" value="100" placeholder="克数">'
+    +'<label class="f" id="eglabel">食用量 g / ml</label><input id="eg" type="number" inputmode="decimal" value="100" placeholder="克数">'
     +'<label class="f">餐次</label><div class="pill" id="emeal">'
       +MEALS.map(function(m,i){return '<button data-m="'+m+'" class="'+(i===0?"on":"")+'">'+m+'</button>';}).join("")+'</div>'
     +'<div class="hr"></div><div class="kv" id="epreview">—</div>'
     +'<div style="height:14px"></div><button class="btn block" id="esave">保存记录</button>'
     +'<div style="height:8px"></div><button class="btn gray block" id="ecancel">取消</button>');
   var meal=MEALS[0];
+  function curFood(){return S.foods.filter(function(x){return x.id===$("#ef").value;})[0];}
+  function syncLabel(){
+    var f=curFood(),ui=unitInfo(f),lab=$("#eglabel");
+    if(!lab)return;
+    if(ui.u!=="g"&&ui.w>0){lab.textContent="数量（"+ui.u+"）";$("#eg").placeholder="比如 2";}
+    else{lab.textContent="食用量 g / ml";$("#eg").placeholder="克数";}
+  }
   function preview(){
+    var f=curFood(),q=num($("#eg").value,0);
+    if(!f){$("#epreview").textContent="—";return;}
+    var ui=unitInfo(f),g=toGrams(f,q);
+    var amount=(ui.u!=="g"&&ui.w>0)?(r1(q)+" "+ui.u+"（≈"+r0(g)+" g）"):(r0(g)+" g");
+    $("#epreview").textContent=f.n+" "+amount+" ≈ "+r0(num(f.k)*g/100)+" kcal　蛋白 "+r1(num(f.p)*g/100)+"g / 碳水 "+r1(num(f.c)*g/100)+"g / 脂肪 "+r1(num(f.f)*g/100)+"g";
+  }
     var f=S.foods.filter(function(x){return x.id===$("#ef").value;})[0];
     var g=num($("#eg").value,0);
-    $("#epreview").textContent=f?(f.n+" "+r0(g)+" g ≈ "+r0(num(f.k)*g/100)+" kcal　蛋白 "+r1(num(f.p)*g/100)+"g / 碳水 "+r1(num(f.c)*g/100)+"g / 脂肪 "+r1(num(f.f)*g/100)+"g"):"—";
-  }
-  $("#ef").onchange=preview;$("#eg").oninput=preview;preview();
+    $("#ef").onchange=function(){syncLabel();preview();};$("#eg").oninput=preview;syncLabel();preview();
   Array.prototype.forEach.call(document.querySelectorAll("#emeal button"),function(b){
     b.onclick=function(){meal=b.dataset.m;
       Array.prototype.forEach.call(document.querySelectorAll("#emeal button"),function(x){x.classList.toggle("on",x===b);});};});
   $("#ecancel").onclick=closeSheet;
-  $("#esave").onclick=function(){
-    var f=S.foods.filter(function(x){return x.id===$("#ef").value;})[0],g=num($("#eg").value,0);
-    if(!f||g<=0){toast("请选择食物并填克数");return;}
-    if(!S.days[curDate])S.days[curDate]=[];
-    S.days[curDate].push({id:uid(),n:f.n,g:g,k:num(f.k),p:num(f.p),c:num(f.c),f:num(f.f),meal:meal});
-    save();closeSheet();render();toast(sweet("log")||"已记录");
-  };
+    $("#esave").onclick=function(){
+      var f=curFood(),q=num($("#eg").value,0);
+      if(!f||q<=0){toast("请选择食物并填数量");return;}
+      if(!S.days[curDate])S.days[curDate]=[];
+      var ui=unitInfo(f),gg=toGrams(f,q);
+      S.days[curDate].push({id:uid(),n:f.n,g:gg,q:(ui.u!=="g"&&ui.w>0)?q:0,u:ui.u,k:num(f.k),p:num(f.p),c:num(f.c),f:num(f.f),meal:meal});
+      save();closeSheet();render();toast(sweet("log")||"已记录");
+    };
 }
 /* ---------- 食物新增/编辑 ---------- */
 function openFoodForm(id){
   var f=id?S.foods.filter(function(x){return x.id===id;})[0]:null;
-  var v=f||{n:"",k:"",p:"",c:"",f:"",tag:"自定义"};
+  var v=f||{n:"",k:"",p:"",c:"",f:"",tag:"自定义",u:"g",w:0};
   sheet(f?"编辑食物":"新增食物",
     '<label class="f">名称</label><input id="fn" value="'+esc(v.n)+'" placeholder="如：妈妈做的西红柿炒蛋">'
     +'<div class="grid2"><div><label class="f">热量 kcal/100g</label><input id="fk" type="number" inputmode="decimal" value="'+esc(v.k)+'"></div>'
     +'<div><label class="f">分类</label><input id="ft" value="'+esc(v.tag)+'"></div></div>'
+    +'<div class="grid2"><div><label class="f">单位（可选：个/包/袋/碗/支/块/根/份/瓶）</label><input id="fu" value="'+esc(v.u||"g")+'" placeholder="g"></div>'
+    +'<div><label class="f">每单位多少克</label><input id="fw" type="number" inputmode="decimal" value="'+esc(v.w||"")+'" placeholder="如 鸡蛋填 50"></div></div>'
     +'<div class="grid3"><div><label class="f">蛋白 g</label><input id="fp" type="number" inputmode="decimal" value="'+esc(v.p)+'"></div>'
     +'<div><label class="f">碳水 g</label><input id="fc" type="number" inputmode="decimal" value="'+esc(v.c)+'"></div>'
     +'<div><label class="f">脂肪 g</label><input id="ff" type="number" inputmode="decimal" value="'+esc(v.f)+'"></div></div>'
@@ -877,8 +903,9 @@ function openFoodForm(id){
   $("#fsave").onclick=function(){
     var n=$("#fn").value.trim(),k=num($("#fk").value,0);
     if(!n||k<=0){toast("请填名称和热量");return;}
-    var o={id:f?f.id:uid(),n:n,k:k,p:num($("#fp").value,0),c:num($("#fc").value,0),
-           f:num($("#ff").value,0),tag:$("#ft").value.trim()||"自定义"};
+      var uu=(($("#fu")?$("#fu").value.trim():"")||"g"),ww=num($("#fw").value,0);
+      var o={id:f?f.id:uid(),n:n,k:k,p:num($("#fp").value,0),c:num($("#fc").value,0),
+             f:num($("#ff").value,0),tag:$("#ft").value.trim()||"自定义",u:uu,w:(uu==="g")?0:ww};
     if(f){S.foods=S.foods.map(function(x){return x.id===f.id?o:x;});}else{S.foods.unshift(o);}
     save();closeSheet();render();toast("已保存");
   };
