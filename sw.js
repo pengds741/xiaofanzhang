@@ -1,5 +1,5 @@
 /* 小饭账 离线缓存：HTML 网络优先，静态资源缓存优先 */
-var CACHE = 'xiaofanzhang-v2';
+var CACHE = 'xiaofanzhang-v3';
 var ASSETS = ['./', './index.html', './manifest.webmanifest',
               './icon-180.png', './icon-192.png', './icon-512.png'];
 
@@ -38,6 +38,17 @@ self.addEventListener('fetch', function (e) {
     return;
   }
   if (new URL(req.url).origin !== self.location.origin) return;
+  // 食物库订阅文件：必须每次回源，否则她永远同步不到新菜
+  if (req.url.indexOf("foods.json") >= 0) {
+    e.respondWith(
+      fetch(req).then(function (res) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        return res;
+      }).catch(function () { return caches.match(req); })
+    );
+    return;
+  }
   e.respondWith(
     caches.match(req).then(function (hit) {
       return hit || fetch(req).then(function (res) {
