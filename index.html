@@ -144,6 +144,61 @@ nav button.on{color:var(--accent);font-weight:600}
 .stat span:last-child{font-variant-numeric:tabular-nums;font-weight:550}
 .kv{font-size:13px;color:var(--sub);margin-top:6px}
 .warn{color:#c0392b}
+/* ================= UI 精修 ================= */
+.wrap{padding:0 18px calc(132px + var(--safe-b));max-width:520px}
+header{padding:22px 2px 14px}
+header h1{font-size:26px;font-weight:700;letter-spacing:.5px}
+header .ver{font-size:11.5px;background:var(--accent-soft);color:var(--accent);
+  padding:3px 10px;border-radius:999px;font-weight:650}
+.card{border-radius:20px;padding:18px 16px;margin-bottom:12px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.card h2{font-size:13px;font-weight:650;letter-spacing:.9px;margin-bottom:14px;color:var(--sub);opacity:.95}
+.big{font-size:34px;letter-spacing:-1px;font-weight:750}
+.ring{width:172px;height:172px;box-shadow:0 6px 26px rgba(0,0,0,.07), inset 0 0 0 1px var(--line)}
+.ring::after{inset:18px}
+.ring .in b{font-size:31px;font-weight:750;letter-spacing:-.5px}
+.ring .in span{font-size:12px;letter-spacing:1px}
+.row{gap:12px}
+input,select,textarea{border-radius:12px;padding:12px 13px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{border-radius:14px;padding:13px 18px;font-weight:650;letter-spacing:.3px;transition:transform .12s ease,opacity .12s}
+.btn:active{transform:scale(.97);opacity:.9}
+.btn.sm{padding:8px 13px;border-radius:10px}
+.item{padding:13px 0}
+.item .nm b{font-size:15.5px;letter-spacing:.2px}
+.item .kc{font-size:16px;font-weight:700}
+.mealhead{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--sub);
+  letter-spacing:.9px;margin:16px 2px 6px;font-weight:650}
+.macrobar{height:9px;border-radius:6px;margin:10px 0}
+.legend{font-size:12.5px}
+nav{left:14px;right:14px;bottom:calc(10px + var(--safe-b));border-radius:22px;border:1px solid var(--line);
+  box-shadow:0 8px 30px rgba(0,0,0,.10);padding:6px 8px;background:var(--card);border-top:1px solid var(--line)}
+nav button{border-radius:16px;padding:7px 0 5px;gap:3px}
+nav button .ic{font-size:22px;transition:transform .18s}
+nav button.on .ic{transform:translateY(-1px) scale(1.14)}
+#sheet{border-radius:26px 26px 0 0;padding:10px 18px calc(22px + var(--safe-b));max-height:90vh}
+#sheet::before{content:"";display:block;width:40px;height:4px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+#app{animation:rise .3s ease}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.stat{padding:11px 0;font-size:14.5px}
+.kv{line-height:1.7}
+.empty{padding:26px 0;font-size:13.5px}
+.zodiac{margin:10px 0 2px}
+.lockedwrap{background:var(--bg);border-radius:16px;padding:2px 14px;margin-bottom:12px}
+.lockedrow{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.lockedrow:last-child{border-bottom:none}
+.lk{color:var(--sub);font-size:13.5px}
+.lv{font-weight:650;font-size:15px;text-align:right}
+.lockhint{font-size:12.5px;background:var(--accent-soft);color:var(--accent);
+  border-radius:12px;padding:11px 13px;margin-bottom:12px;line-height:1.6}
+.greet{font-size:14.5px;padding:2px 0 14px}
+.sweet{font-size:13.5px;margin:-6px 0 14px}
+.themerow{gap:10px}
+.themebtn{border-radius:16px;padding:12px 4px;font-size:12.5px}
+.toast{bottom:calc(100px + var(--safe-b));border-radius:999px;padding:11px 20px;font-weight:600;
+  box-shadow:0 8px 26px rgba(0,0,0,.16)}
+.eggcard{text-align:center;padding:4px 0 2px}
+.eggline{padding:10px 0;font-size:15px;border-bottom:1px solid var(--line);color:var(--text)}
+.eggline:last-child{border-bottom:none}
 </style>
 </head>
 <body>
@@ -191,7 +246,7 @@ var SEED = [
 function defaultState(){
   return {
     v:1,
-    profile:{sex:"f",age:28,height:165,weight:60,bodyfat:0,act:1.375,mode:"maintain",deficit:300,useReverse:false,birthdate:"",nick:"",theme:"default",sweets:[]},
+    profile:{sex:"f",age:28,height:165,weight:60,bodyfat:0,act:1.375,mode:"maintain",deficit:300,useReverse:false,birthdate:"",nick:"",theme:"violet",sweets:[]},
     foods:SEED.map(function(a,i){return {id:"s"+i,n:a[0],k:a[1],p:a[2],c:a[3],f:a[4],tag:a[5]};}),
     days:{}, weights:[], logs:[]
   };
@@ -264,6 +319,17 @@ var SWEETS=[
   "想见你的时候，就打开这个看看"
 ];
 function sweetHash(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0;}return h>>>0;}
+function sweetList(){
+  var l=(S&&S.profile&&Array.isArray(S.profile.sweets)&&S.profile.sweets.length)?S.profile.sweets:SWEETS;
+  return (l&&l.length)?l:SWEETS;
+}
+/* 今日页那句：按「年内第几天」严格轮换 —— 每天一句、一轮不重复，保证她每天都能看见 */
+function dayIndex(){var t=new Date();return Math.floor((t-new Date(t.getFullYear(),0,0))/86400000);}
+function sweetDaily(){
+  var l=sweetList();
+  if(!l.length)return "";
+  return l[dayIndex()%l.length];
+}
 function sweet(key,chance){
   var list=(S&&S.profile&&Array.isArray(S.profile.sweets)&&S.profile.sweets.length)?S.profile.sweets:SWEETS;
   if(!list||!list.length)return "";
@@ -382,7 +448,8 @@ function renderToday(){
   var deg=Math.min(360,Math.max(0,k/Math.max(1,t.goal)*360));
   var left=t.goal-k, mt=c*4+p*4+f*9;
   var gz=zodiacOf(S.profile.birthdate);
-  var greet='<div class="greet">'+(S.profile.nick?esc(S.profile.nick)+"，":"")+(gz?gz.emoji+" ":"")+'今天也要好好吃饭哦 🍚</div>'+(sweet("today")?('<div class="sweet">'+esc(sweet("today"))+'</div>'):'');
+  var sw0=sweetDaily()||sweet("today",1);
+  var greet='<div class="greet">'+(S.profile.nick?esc(S.profile.nick)+"，":"")+(gz?gz.emoji+" ":"")+'今天也要好好吃饭哦 🍚</div>'+(sw0?('<div class="sweet">'+esc(sw0)+'</div>'):'');
   var h=greet+'<div class="card center">'
     +'<div class="row" style="margin-bottom:6px">'
       +'<button class="btn gray sm tight" id="prev">‹</button>'
@@ -445,16 +512,17 @@ function renderFoods(){
 /* ---------- 渲染：身体 ---------- */
 function renderBody(){
 var p=S.profile,t=targetIntake(),c=t.c,rv=t.rv,zz=zodiacOf(p.birthdate);
-  var h='<div class="card"><h2>身体数据（仅存本机）</h2>'
-    +'<div class="grid2"><div><label class="f">性别</label><select id="sex">'
-      +'<option value="f"'+(p.sex==="f"?" selected":"")+'>女</option><option value="m"'+(p.sex==="m"?" selected":"")+'>男</option></select></div>'
-    +'<div><label class="f">年龄</label><input id="age" type="number" inputmode="decimal" value="'+esc(p.age)+'"></div>'
-    +'<div class="grid2"><div><label class="f">生日（填了就自动算年龄）</label><input id="birthdate" type="date" value="'+esc(p.birthdate||"")+'"></div>'
-    +'<div><label class="f">昵称（今日问候用）</label><input id="nick" type="text" maxlength="12" value="'+esc(p.nick||"")+'" placeholder="给她起个称呼"></div></div>'
-    +(zz?('<div class="zodiac">'+zz.emoji+' '+esc(zz.name)+(p.birthdate?(' · '+esc(p.birthdate)):"" )+'</div>'):"")
-    +'<div><label class="f">身高 cm</label><input id="height" type="number" inputmode="decimal" value="'+esc(p.height)+'"></div>'
-    +'<div><label class="f">体重 kg</label><input id="weight" type="number" inputmode="decimal" value="'+esc(p.weight)+'"></div></div>'
-    +'<div class="grid2"><div><label class="f">体脂率 %（选填，用于 Katch-McArdle）</label>'
+var h='<div class="card"><h2>身体数据（仅存本机）</h2>'
+    +'<div class="lockedwrap">'
+      +'<div class="lockedrow"><span class="lk">昵称</span><span class="lv">'+(p.nick?esc(p.nick):"—")+'</span></div>'
+      +'<div class="lockedrow"><span class="lk">生日</span><span class="lv">'+(p.birthdate?esc(p.birthdate):"—")+(zz?(" "+zz.emoji):"")+'</span></div>'
+      +'<div class="lockedrow"><span class="lk">年龄</span><span class="lv">'+(p.age?esc(p.age)+" 岁":"—")+'</span></div>'
+      +'<div class="lockedrow"><span class="lk">身高</span><span class="lv">'+(p.height?esc(p.height)+" cm":"—")+'</span></div>'
+      +'<div class="lockedrow"><span class="lk">性别</span><span class="lv">'+(p.sex==="m"?"男":"女")+'</span></div>'
+    +'</div>'
+    +(p.birthdate?"":'<div class="lockhint">🔒 这几项是固定的哦～ 用发给你的那个链接打开一次就设好啦 🔗</div>')
+    +'<div class="grid2"><div><label class="f">体重 kg</label><input id="weight" type="number" inputmode="decimal" value="'+esc(p.weight)+'"></div>'
+    +'<div><label class="f">体脂率 %（选填）</label>'
       +'<input id="bodyfat" type="number" inputmode="decimal" value="'+esc(p.bodyfat||"")+'" placeholder="不知道就留空"></div>'
     +'<div><label class="f">活动系数</label><select id="act">'
       +ACT.map(function(a){return '<option value="'+a[0]+'"'+(String(p.act)===a[0]?" selected":"")+'>'+a[1]+'</option>';}).join("")
@@ -505,6 +573,47 @@ var p=S.profile,t=targetIntake(),c=t.c,rv=t.rv,zz=zodiacOf(p.birthdate);
   return h;
 }
 
+/* ---------- 近 7 天报告（方案一：最近 7 天滚动） ---------- */
+function buildReport(){
+  var p=S.profile,t=targetIntake(),n=7,days=[],i;
+  for(i=n-1;i>=0;i--){
+    var d=dateAdd(todayStr(),-i),list=entries(d);
+    days.push({date:d,has:list.length>0,kcal:Math.round(dayKcal(d)),goal:Math.round(t.goal),
+      c:Math.round(sumOf(list,"c")*10)/10,p:Math.round(sumOf(list,"p")*10)/10,f:Math.round(sumOf(list,"f")*10)/10});
+  }
+  var logged=days.filter(function(x){return x.has;});
+  function avgOf(k){if(!logged.length)return 0;return Math.round(logged.reduce(function(a,x){return a+x[k];},0)/logged.length*10)/10;}
+  var avgK=logged.length?Math.round(logged.reduce(function(a,x){return a+x.kcal;},0)/logged.length):0;
+  var avgRate=logged.length?Math.round(logged.reduce(function(a,x){return a+x.kcal/x.goal;},0)/logged.length*100):0;
+  var ws=S.weights.slice().sort(function(a,b){return a.date<b.date?-1:1;});
+  var wt="没有体重记录";
+  if(ws.length){
+    var f=ws[0],l=ws[ws.length-1];
+    var dlt=Math.round((num(l.kg)-num(f.kg))*10)/10;
+    wt=ws.length>1?(f.date+" "+r1(f.kg)+"kg → "+l.date+" "+r1(l.kg)+"kg（"+(dlt>0?"+":"")+dlt+"kg）"):(l.date+" "+r1(l.kg)+"kg");
+  }
+  var L=[];
+  L.push("小饭账 · 最近 7 天报告");
+  L.push("生成于 "+todayStr()+(p.nick?" · "+p.nick:""));
+  L.push("");
+  L.push("【每日】");
+  days.forEach(function(x){
+    if(!x.has){L.push(x.date.slice(5)+"　未记录");return;}
+    L.push(x.date.slice(5)+"　"+x.kcal+" kcal ／ 目标 "+x.goal+"（"+Math.round(x.kcal/x.goal*100)+"%）");
+    L.push("　　　　　碳水 "+x.c+"g · 蛋白 "+x.p+"g · 脂肪 "+x.f+"g");
+  });
+  L.push("");
+  L.push("【汇总】");
+  L.push("记录 "+logged.length+"/"+n+" 天 · 平均摄入 "+avgK+" kcal · 平均达成 "+avgRate+"%");
+  L.push("平均营养素：碳水 "+avgOf("c")+"g · 蛋白 "+avgOf("p")+"g · 脂肪 "+avgOf("f")+"g");
+  L.push("体重："+wt);
+  if(logged.length<n)L.push("（有 "+(n-logged.length)+" 天没记 —— 漏记会让反推 TDEE 不可信）");
+  L.push("");
+  L.push("【结构化数据】");
+  L.push(JSON.stringify({p:{nick:p.nick,height:p.height,birthdate:p.birthdate,age:p.age,mode:p.mode,goal:Math.round(t.goal)},d:days,w:ws}));
+  return L.join("\n");
+}
+
 /* ---------- 渲染：设置 ---------- */
 function renderMore(){
   var standalone=(navigator.standalone===true)||(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches);
@@ -517,6 +626,9 @@ function renderMore(){
     +'<div class="themerow">'+THEMES.map(function(t){
         return '<button class="themebtn'+(S.profile.theme===t.id?" on":"")+'" data-theme-id="'+t.id+'" style="--tc:'+t.c+'"><i></i>'+esc(t.name)+'</button>';
       }).join("")+'</div></div>';
+  h+='<div class="card"><h2>近 7 天报告</h2><div class="muted" style="margin-bottom:12px">生成一份能直接看的文字报告 —— 复制发给想看的人就行，对方不用装任何东西。</div>'
+    +'<button class="btn block" id="mkReport">生成最近 7 天报告</button>'
+    +'<div style="height:10px"></div><textarea id="repText" readonly placeholder="点上面按钮生成，可长按全选复制"></textarea></div>';
   h+='<div class="card"><h2>数据备份（务必定期导出）</h2>'
     +'<div class="muted" style="margin-bottom:12px">所有数据只存在这台手机的浏览器容器里，不上传任何服务器。系统存储紧张时仍可能被清理，导出是唯一保险。</div>'
     +'<div class="grid2"><button class="btn" id="expDown">下载备份</button>'
@@ -586,15 +698,9 @@ function bind(){
   if(page==="body"){
     $("#saveProfile").onclick=function(){
       var p=S.profile;
-      p.sex=$("#sex").value;p.age=num($("#age").value,28);p.height=num($("#height").value,165);
       p.weight=num($("#weight").value,60);p.bodyfat=num($("#bodyfat").value,0);
       p.act=num($("#act").value,1.375);
       if($("#deficit"))p.deficit=Math.max(0,num($("#deficit").value,300));
-      var bd=$("#birthdate")?$("#birthdate").value:"";
-      p.birthdate=bd||"";
-      var ag=ageFromBirth(bd);
-      if(ag!==null)p.age=ag;
-      p.nick=$("#nick")?$("#nick").value.trim():"";
       save();render();toast("已保存");
     };
     Array.prototype.forEach.call(document.querySelectorAll("#mode button"),function(b){
@@ -610,6 +716,12 @@ function bind(){
       b.onclick=function(){S.weights=S.weights.filter(function(w){return w.date!==b.dataset.wdel;});save();render();};});
   }
   if(page==="more"){
+    $("#mkReport").onclick=function(){
+      var txt=buildReport(),ta=$("#repText");
+      ta.value=txt;
+      try{ ta.focus(); ta.select(); if(document.execCommand("copy")){toast("报告已生成并复制啦");return;} }catch(e){}
+      toast("报告已生成，长按文本框复制");
+    };
     Array.prototype.forEach.call(document.querySelectorAll("[data-theme-id]"),function(b){
       b.onclick=function(){S.profile.theme=b.dataset.themeId;save();render();toast("主题换好啦");};});
     $("#expDown").onclick=function(){
@@ -734,6 +846,21 @@ Array.prototype.forEach.call(document.querySelectorAll("#nav button"),function(b
   b.onclick=function(){go(b.dataset.p);};});
 $("#mask").onclick=function(e){if(e.target===this)closeSheet();};
 
+/* 彩蛋：长按顶部「小饭账」0.8 秒 → 把全部情话摊开给你看 */
+(function(){
+  var timer=null,h1=document.querySelector("header h1");
+  if(!h1)return;
+  function openEgg(){
+    var list=sweetList();
+    var html='<div class="eggcard">'+list.map(function(s){return '<div class="eggline">'+esc(s)+'</div>';}).join("")
+      +'<div class="kv" style="margin-top:12px">都给你看啦 · 其实每天都会换一句哦</div></div>';
+    sheet("悄悄话", html);
+  }
+  h1.addEventListener("pointerdown",function(){ timer=setTimeout(openEgg,800); });
+  ["pointerup","pointercancel","pointerleave","pointermove"].forEach(function(ev){
+    h1.addEventListener(ev,function(){ if(timer){clearTimeout(timer);timer=null;} });
+  });
+})();
 load();
 applyPresetFromHash();
 render();
