@@ -240,13 +240,17 @@ var SEED = [
   ["番茄",20,0.9,4.0,0.2,"果蔬"],["黄瓜",16,0.8,2.9,0.2,"果蔬"],
   ["花生",574,24.8,16.2,44.3,"油脂坚果"],["核桃",646,14.9,19.1,58.8,"油脂坚果"],
   ["食用油",899,0,0,99.9,"油脂坚果"],["白砂糖",400,0,99.9,0,"调味"],
-  ["可乐",43,0,10.8,0,"奶饮"],["全糖奶茶",70,1.0,13.0,1.5,"奶饮"]
+  ["可乐",43,0,10.8,0,"奶饮"],["全糖奶茶",70,1.0,13.0,1.5,"奶饮"],
+  ["魔芋爽",70,1.0,14.0,0.5,"零食"],["胡辣汤",60,2.5,7.0,1.5,"早餐"],
+  ["雪糕",135,2.5,18.0,6.5,"零食"],["泡芙",270,6.0,25.0,16.0,"烘焙"],
+  ["麻滋",430,8.0,55.0,21.0,"点心"],["百叶酥",480,7.0,50.0,28.0,"烘焙"],
+  ["玉米",112,4.0,22.8,1.2,"主食"],["煎饼果子",250,8.0,34.0,9.5,"早餐"]
 ];
 
 function defaultState(){
   return {
     v:1,
-    profile:{sex:"f",age:28,height:165,weight:60,bodyfat:0,act:1.375,mode:"maintain",deficit:300,useReverse:false,birthdate:"",nick:"",theme:"violet",sweets:[]},
+    profile:{sex:"f",age:28,height:165,weight:60,bodyfat:0,act:1.375,mode:"maintain",deficit:300,useReverse:false,birthdate:"",nick:"",theme:"violet",sweets:[],foodSync:{v:"",at:""}},
     foods:SEED.map(function(a,i){return {id:"s"+i,n:a[0],k:a[1],p:a[2],c:a[3],f:a[4],tag:a[5]};}),
     days:{}, weights:[], logs:[]
   };
@@ -367,6 +371,34 @@ function applyPresetFromHash(){
     if(history&&history.replaceState)history.replaceState(null,"",location.pathname+location.search);
     return true;
   }catch(e){logErr("preset: "+e);return false;}
+}
+/* ---------- 食物库订阅（老大那边加菜 → 同步到她手机） ----------
+   只加不删：按名称判重合并，她自己加的食物一个都不会丢。 */
+function mergeFoods(list){
+  var have={},i,j,f;
+  for(i=0;i<S.foods.length;i++)have[(S.foods[i].n||"").trim()]=1;
+  var added=0;
+  for(j=0;j<(list||[]).length;j++){
+    f=list[j];
+    if(!f||!f.n)continue;
+    if(have[(f.n||"").trim()])continue;
+    S.foods.push({id:"fs"+(Date.now().toString(36))+j,n:f.n,k:num(f.k),p:num(f.p),c:num(f.c),f:num(f.f),tag:f.tag||"同步"});
+    have[(f.n||"").trim()]=1;
+    added++;
+  }
+  return added;
+}
+function syncFoods(){
+  return fetch("./foods.json",{cache:"no-cache"}).then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json();
+  }).then(function(o){
+    var arr=Array.isArray(o)?o:(o.foods||[]);
+    var n=mergeFoods(arr);
+    S.profile.foodSync={v:(o.version||""),at:todayStr()};
+    save();
+    return {added:n,total:S.foods.length,version:S.profile.foodSync.v};
+  });
 }
 /* ---------- 存储（所有写入带保护） ---------- */
 function load(){
@@ -629,6 +661,9 @@ function renderMore(){
   h+='<div class="card"><h2>近 7 天报告</h2><div class="muted" style="margin-bottom:12px">生成一份能直接看的文字报告 —— 复制发给想看的人就行，对方不用装任何东西。</div>'
     +'<button class="btn block" id="mkReport">生成最近 7 天报告</button>'
     +'<div style="height:10px"></div><textarea id="repText" readonly placeholder="点上面按钮生成，可长按全选复制"></textarea></div>';
+  h+='<div class="card"><h2>食物库同步</h2><div class="muted" style="margin-bottom:12px">有人往食物库里加了新菜，点这里同步一下就会出现在「食物」页 —— **只加不删**，你自己加的不会丢。</div>'
+    +'<button class="btn block" id="syncFoods">同步食物库</button>'
+    +'<div class="kv" style="margin-top:10px">'+((S.profile.foodSync&&S.profile.foodSync.at)?("上次同步 "+esc(S.profile.foodSync.at)):("还没同步过"))+((S.profile.foodSync&&S.profile.foodSync.v)?(" · 版本 "+esc(S.profile.foodSync.v)):(""))+'</div></div>';
   h+='<div class="card"><h2>数据备份（务必定期导出）</h2>'
     +'<div class="muted" style="margin-bottom:12px">所有数据只存在这台手机的浏览器容器里，不上传任何服务器。系统存储紧张时仍可能被清理，导出是唯一保险。</div>'
     +'<div class="grid2"><button class="btn" id="expDown">下载备份</button>'
@@ -721,6 +756,17 @@ function bind(){
       ta.value=txt;
       try{ ta.focus(); ta.select(); if(document.execCommand("copy")){toast("报告已生成并复制啦");return;} }catch(e){}
       toast("报告已生成，长按文本框复制");
+    $("#syncFoods").onclick=function(){
+      var b=this;
+      b.disabled=true;b.textContent="同步中…";
+      syncFoods().then(function(r){
+        toast(r.added>0?("新增 "+r.added+" 条"):"已是最新，共 "+r.total+" 条");
+        render();
+      }).catch(function(e){
+        b.disabled=false;b.textContent="同步食物库";
+        toast("同步失败："+((e&&e.message)||e));
+      });
+    };
     };
     Array.prototype.forEach.call(document.querySelectorAll("[data-theme-id]"),function(b){
       b.onclick=function(){S.profile.theme=b.dataset.themeId;save();render();toast("主题换好啦");};});
@@ -864,6 +910,17 @@ $("#mask").onclick=function(e){if(e.target===this)closeSheet();};
 load();
 applyPresetFromHash();
 render();
+/* 食物库：每天静默检查一次更新（最多一次；失败不打扰，离线也不影响使用） */
+(function(){
+  try{
+    var last=(S.profile.foodSync&&S.profile.foodSync.at)||"";
+    if(last===todayStr())return;
+    if(!navigator.onLine)return;
+    syncFoods().then(function(r){
+      if(r.added>0)toast("食物库 +"+r.added+" 条");
+    }).catch(function(){});
+  }catch(e){}
+})();
 
 /* 持久化存储与配额（iOS 17 起主屏 Web App 更易获批，无弹窗） */
 (function(){
