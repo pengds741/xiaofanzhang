@@ -144,6 +144,8 @@ nav button.on{color:var(--accent);font-weight:600}
 .stat span:last-child{font-variant-numeric:tabular-nums;font-weight:550}
 .kv{font-size:13px;color:var(--sub);margin-top:6px}
 .warn{color:#c0392b}
+.dedicate{background:var(--accent-soft);color:var(--accent);border-radius:14px;padding:14px 15px;
+  font-size:14px;line-height:1.8;font-weight:550}
 /* ================= UI 精修 ================= */
 .wrap{padding:0 18px calc(132px + var(--safe-b));max-width:520px}
 header{padding:22px 2px 14px}
@@ -250,7 +252,7 @@ var SEED = [
 function defaultState(){
   return {
     v:1,
-    profile:{sex:"f",age:28,height:165,weight:60,bodyfat:0,act:1.375,mode:"maintain",deficit:300,useReverse:false,birthdate:"",nick:"",theme:"violet",sweets:[],foodSync:{v:"",at:""}},
+    profile:{sex:"f",age:28,height:165,weight:60,bodyfat:0,act:1.375,mode:"maintain",deficit:300,useReverse:false,birthdate:"",nick:"",theme:"violet",sweets:[],note:"",foodSync:{v:"",at:""}},
     foods:SEED.map(function(a,i){return {id:"s"+i,n:a[0],k:a[1],p:a[2],c:a[3],f:a[4],tag:a[5],u:a[6]||"g",w:a[7]||0};}),
     days:{}, weights:[], logs:[]
   };
@@ -698,7 +700,11 @@ function renderMore(){
   h+='<div class="card"><h2>危险操作</h2><button class="btn danger block" id="wipe">清空全部数据</button>'
     +'<div class="kv">清空后不可恢复，请先导出备份。</div></div>';
 
-  h+='<div class="card"><h2>关于</h2><div class="muted">小饭账 '+VERSION+' · 纯本地计算，无账号、无云端、无统计。热量与代谢数值均为估算，仅供个人饮食管理参考，不替代医疗或营养师建议。</div></div>'
+  h+='<div class="card"><h2>关于</h2>'
+    +'<div class="dedicate">'+(S.profile.note?esc(S.profile.note):"这是你的小饭账 🍚 每一口都算数，慢慢吃、好好照顾自己就好。")+'</div>'
+    +'<div class="kv" style="margin-top:12px">数据只存在你这台手机里，没有账号、没有云端、没有统计，谁也看不到。<br>热量和代谢的数字都是估算，别拿它当医生用 —— 照顾好自己才是正经事。</div>'
+    +'<div class="kv" style="margin-top:8px;opacity:.7">小饭账 '+VERSION+'</div>'
+    +'</div>';
     +(sweet("more")?('<div class="sweet">'+esc(sweet("more"))+'</div>'):'');
   return h;
 }
