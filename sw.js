@@ -1,5 +1,5 @@
 /* 小饭账 离线缓存：HTML 网络优先，静态资源缓存优先 */
-var CACHE = 'xiaofanzhang-v3';
+var CACHE = 'xiaofanzhang-v4';
 var ASSETS = ['./', './index.html', './manifest.webmanifest',
               './icon-180.png', './icon-192.png', './icon-512.png'];
 
